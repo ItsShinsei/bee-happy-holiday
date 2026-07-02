@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════
 //  !! CONFIGURATION — EDIT THESE TWO LINES ONLY !!
 // ════════════════════════════════════════════════
-const SHEET_ID  = 'YOUR_GOOGLE_SHEET_ID_HERE'; // the long ID in your Google Sheet URL
+const SHEET_ID  = '1j6MrqJ34IfNlo351_xnBHo4-eU9i7d5N5YTB2c4YCXs'; // the long ID in your Google Sheet URL
 const SHEET_TAB = 'Sheet1'; // the tab name in your Google Sheet
 
 // WhatsApp number (with country code, no + or spaces)
@@ -11,10 +11,12 @@ const WA_NUMBER = '6281331978219';
 //   Social handles — update once, applies everywhere
 // ════════════════════════════════════════════════
 const SOCIALS = {
-  instagram : { handle: 'your ig name', url: 'your ig url' },
-  tiktok    : { handle: 'your tiktok name', url: 'your tiktok url'  },
-  facebook  : { handle: 'your facebook name', url: 'your facebook url' },
-  x         : { handle: 'your x name', url: 'your x url'        },
+  instagram : { handle: '@bee_happyholiday', url: 'https://www.instagram.com/bee_happyholiday' },
+  tiktok    : { handle: '@bee_happyholiday', url: 'https://www.tiktok.com/@bee_happyholiday?'  },
+  facebook  : { handle: '@beehappyholiday', url: 'https://www.facebook.com/beehappyholiday'    },
+  x         : { handle: '@beehappyholiday', url: 'https://twitter.com/beehappyholiday'         },
+  youtube   : { handle: '@beehappyholiday', url: 'https://www.youtube.com/@beehappyholiday'    },
+  email     : { handle: 'beehappyholiday@gmail.com', url: 'mailto:beehappyholiday@gmail.com'   }
 };
 
 // ════════════════════════════════════════════════
