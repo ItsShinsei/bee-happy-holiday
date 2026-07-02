@@ -98,7 +98,7 @@ Open your Google Sheet, add a new row:
 | **price** | `Rp 5.500.000` |
 | **price2** | *(optional)* higher end of the range, e.g. `Rp 7.000.000`. If filled, the card shows `Rp 5.500.000 – Rp 7.000.000` instead of a single price. Leave blank for a single price. |
 | **description** | Short 1–2 sentence description |
-| **image_url** | Imgur link (see below) |
+| **image_url** | Google Drive share link (see below) |
 | **whatsapp_msg** | `Halo! Saya tertarik dengan paket Bali 5D4N. Bisa info lebih lanjut?` |
 | **expires** | Leave blank (never expires) OR `2025-08-15` |
 | **badge** | `Best Seller` or `🔥 Hot` or leave blank |
@@ -114,17 +114,16 @@ Offers appear in the "Special Offers" section.
 
 ---
 
-## How to Upload Brochure Images (Imgur)
+## How to Upload Brochure Images (Google Drive)
 
-1. Go to **imgur.com** (no account needed)
-2. Drag and drop your JPEG brochure file
-3. Once uploaded, **right-click the image → Copy image address**
-4. Paste that URL into the `image_url` column in your Sheet
+1. Upload your JPEG brochure to Google Drive.
+2. Right-click the file → **Get link**.
+3. Set access to **Anyone with the link** → **Viewer**.
+4. Copy the share link — it will look like this:
+   `https://drive.google.com/file/d/XXXXXXXXXXXXXXXXX/view?usp=sharing`
+5. Paste that link as-is into the `image_url` column. The website converts it automatically.
 
-The URL should look like: `https://i.imgur.com/XXXXXXX.jpeg`
-
-> **Tip:** If your brochure is portrait/tall, it will automatically
-> fit inside the card without cropping important parts.
+> ⚠️ **Do NOT manually change the URL format.** Just paste the share link straight from Drive — the website handles the conversion internally. The old `uc?export=view` trick no longer works (Google killed it in 2023).
 
 ---
 
@@ -183,4 +182,3 @@ badge         → Small label e.g. "Best Seller", "🔥 Hot", "Limited" (optiona
 
 **Old data still showing**
 → Your browser cached the Sheet. Hard refresh: Ctrl+Shift+R (Windows) or Cmd+Shift+R (Mac)
-

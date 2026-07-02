@@ -23,16 +23,27 @@ const SOCIALS = {
 //   Apply social links
 // ════════════════════════════════════════════════
 function applySocials() {
-  document.getElementById('igLink').href    = SOCIALS.instagram.url;
-  document.getElementById('igHandle').textContent = SOCIALS.instagram.handle;
-  document.getElementById('ttLink').href    = SOCIALS.tiktok.url;
-  document.getElementById('ttHandle').textContent = SOCIALS.tiktok.handle;
-  document.getElementById('fbLink').href    = SOCIALS.facebook.url;
-  document.getElementById('fbHandle').textContent = SOCIALS.facebook.handle;
-  document.getElementById('xLink').href     = SOCIALS.x.url;
-  document.getElementById('xHandle').textContent  = SOCIALS.x.handle;
-  document.getElementById('mainWaBtn').href =
-    `https://wa.me/${WA_NUMBER}?text=Halo%20Bee%20Happy%20Holiday!%20Saya%20ingin%20tanya%20tentang%20paket%20wisata.`;
+  const igLink = document.getElementById('igLink');
+  const igHandle = document.getElementById('igHandle');
+  const ttLink = document.getElementById('ttLink');
+  const ttHandle = document.getElementById('ttHandle');
+  const fbLink = document.getElementById('fbLink');
+  const fbHandle = document.getElementById('fbHandle');
+  const xLink = document.getElementById('xLink');
+  const xHandle = document.getElementById('xHandle');
+  const mainWaBtn = document.getElementById('mainWaBtn');
+
+  if (igLink) igLink.href = SOCIALS.instagram.url;
+  if (igHandle) igHandle.textContent = SOCIALS.instagram.handle;
+  if (ttLink) ttLink.href = SOCIALS.tiktok.url;
+  if (ttHandle) ttHandle.textContent = SOCIALS.tiktok.handle;
+  if (fbLink) fbLink.href = SOCIALS.facebook.url;
+  if (fbHandle) fbHandle.textContent = SOCIALS.facebook.handle;
+  if (xLink) xLink.href = SOCIALS.x.url;
+  if (xHandle) xHandle.textContent = SOCIALS.x.handle;
+  if (mainWaBtn) {
+    mainWaBtn.href = `https://wa.me/${WA_NUMBER}?text=Halo%20Bee%20Happy%20Holiday!%20Saya%20ingin%20tanya%20tentang%20paket%20wisata.`;
+  }
 }
 
 // ════════════════════════════════════════════════
@@ -102,6 +113,22 @@ function expiryLabel(dateStr) {
   return `Valid until ${exp.toLocaleDateString('id-ID', {day:'numeric',month:'short',year:'numeric'})}`;
 }
 
+// ── Convert Google Drive sharing URLs to embeddable thumbnail URLs ──
+// NOTE: drive.google.com/uc?export=view was killed by Google in 2023.
+// The thumbnail endpoint below is the current working alternative for public files.
+function toDirectImageUrl(url) {
+  if (!url) return url;
+  // Match all common Drive share URL formats and extract the file ID
+  const drive = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=view&)?id=)([a-zA-Z0-9_-]+)/);
+  if (drive) {
+    const id = drive[1];
+    // sz=w800 = max width 800px, good balance of quality vs load speed.
+    // Increase to w1200 if your brochures look blurry on large screens.
+    return `https://drive.google.com/thumbnail?id=${id}&sz=w800`;
+  }
+  return url;
+}
+
 // ── WhatsApp link builder ──
 function waLink(item) {
   const msg = item.whatsapp_msg
@@ -134,11 +161,13 @@ function renderPackages(items) {
     return;
   }
 
-  grid.innerHTML = pkgs.map((p, idx) => `
+  grid.innerHTML = pkgs.map((p, idx) => {
+    const imgUrl = toDirectImageUrl(p.image_url);
+    return `
     <div class="pkg-card" style="animation-delay:${idx * 80}ms">
       <div class="pkg-img-wrap">
-        ${p.image_url
-          ? `<img src="${p.image_url}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'" />`
+        ${imgUrl
+          ? `<img src="${imgUrl}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling?.style.display='flex'" />`
           : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:2.5rem;">🌍</div>`
         }
         ${p.badge ? `<span class="pkg-img-badge">${p.badge}</span>` : ''}
@@ -162,13 +191,16 @@ function renderPackages(items) {
         </div>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 // ════════════════════════════════════════════════
 //   Render offers
 // ════════════════════════════════════════════════
+
 function renderOffers(items) {
+
   const grid = document.getElementById('offersGrid');
   const offers = items.filter(i => i.type === 'offer' && !isExpired(i.expires));
 
@@ -177,10 +209,12 @@ function renderOffers(items) {
     return;
   }
 
-  grid.innerHTML = offers.map((o, idx) => `
+  grid.innerHTML = offers.map((o, idx) => {
+    const imgUrl = toDirectImageUrl(o.image_url);
+    return `
     <div class="offer-card" style="animation-delay:${idx * 70}ms">
-      ${o.image_url
-        ? `<div class="offer-img-wrap"><img src="${o.image_url}" alt="${o.name}" loading="lazy" onerror="this.parentElement.style.display='none'" /></div>`
+      ${imgUrl
+        ? `<div class="offer-img-wrap"><img src="${imgUrl}" alt="${o.name}" loading="lazy" onerror="this.parentElement.style.display='none'" /></div>`
         : ''}
       <div class="offer-body">
         <div class="offer-header">
@@ -196,7 +230,8 @@ function renderOffers(items) {
         </div>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 // ════════════════════════════════════════════════
@@ -246,11 +281,19 @@ const DEMO_DATA = [
 // ════════════════════════════════════════════════
 //   Mobile nav & scroll reveal
 // ════════════════════════════════════════════════
-document.getElementById('hamburger').addEventListener('click', () => {
-  document.getElementById('mobileNav').classList.toggle('open');
-});
+const hamburger = document.getElementById('hamburger');
+const mobileNav = document.getElementById('mobileNav');
+
+if (hamburger && mobileNav) {
+  hamburger.addEventListener('click', () => {
+    mobileNav.classList.toggle('open');
+  });
+}
+
 function closeMobileNav() {
-  document.getElementById('mobileNav').classList.remove('open');
+  if (mobileNav) {
+    mobileNav.classList.remove('open');
+  }
 }
 
 const observer = new IntersectionObserver((entries) => {
@@ -258,5 +301,9 @@ const observer = new IntersectionObserver((entries) => {
 }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-// Run
-init();
+// Run once the DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
