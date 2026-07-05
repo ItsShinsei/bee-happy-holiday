@@ -20,6 +20,52 @@ const SOCIALS = {
 };
 
 // ════════════════════════════════════════════════
+//   Pagination configuration
+// ════════════════════════════════════════════════
+const PAGINATION_CONFIG = {
+  packages: { initial: 6, perPage: 6 },
+  offers:   { initial: 6, perPage: 6 }
+};
+
+// ════════════════════════════════════════════════
+//   Pagination state
+// ════════════════════════════════════════════════
+const paginationState = {
+  packages: {
+    allItems: [],
+    loadedCount: 0,
+    hasMore: false,
+    isLoading: false
+  },
+  offers: {
+    allItems: [],
+    loadedCount: 0,
+    hasMore: false,
+    isLoading: false
+  }
+};
+
+// ════════════════════════════════════════════════
+//   Catalog pagination state (for dedicated pages)
+// ════════════════════════════════════════════════
+const catalogState = {
+  packages: {
+    allItems: [],
+    filtered: [],
+    currentPage: 1,
+    itemsPerPage: 12,
+    totalPages: 1
+  },
+  offers: {
+    allItems: [],
+    filtered: [],
+    currentPage: 1,
+    itemsPerPage: 12,
+    totalPages: 1
+  }
+};
+
+// ════════════════════════════════════════════════
 //   Apply social links
 // ════════════════════════════════════════════════
 function applySocials() {
@@ -31,6 +77,10 @@ function applySocials() {
   const fbHandle = document.getElementById('fbHandle');
   const xLink = document.getElementById('xLink');
   const xHandle = document.getElementById('xHandle');
+  const ytLink = document.getElementById('ytLink');
+  const ytHandle = document.getElementById('ytHandle');
+  const mailLink = document.getElementById('mailLink');
+  const mailHandle = document.getElementById('mailHandle');
   const mainWaBtn = document.getElementById('mainWaBtn');
 
   if (igLink) igLink.href = SOCIALS.instagram.url;
@@ -41,6 +91,10 @@ function applySocials() {
   if (fbHandle) fbHandle.textContent = SOCIALS.facebook.handle;
   if (xLink) xLink.href = SOCIALS.x.url;
   if (xHandle) xHandle.textContent = SOCIALS.x.handle;
+  if (ytLink) ytLink.href = SOCIALS.youtube.url;
+  if (ytHandle) ytHandle.textContent = SOCIALS.youtube.handle;
+  if (mailLink) mailLink.href = SOCIALS.email.url;
+  if (mailHandle) mailHandle.textContent = SOCIALS.email.handle;
   if (mainWaBtn) {
     mainWaBtn.href = `https://wa.me/${WA_NUMBER}?text=Halo%20Bee%20Happy%20Holiday!%20Saya%20ingin%20tanya%20tentang%20paket%20wisata.`;
   }
@@ -92,11 +146,54 @@ function rowsToObjects(rows) {
     });
 }
 
+// ── Indonesian month names to numbers ──
+const INDO_MONTHS = {
+  'januari': 0, 'jan': 0,
+  'februari': 1, 'feb': 1,
+  'maret': 2, 'mar': 2,
+  'april': 3, 'apr': 3,
+  'mei': 4,
+  'juni': 5, 'jun': 5,
+  'juli': 6, 'jul': 6,
+  'agustus': 7, 'agt': 7, 'agu': 7,
+  'september': 8, 'sep': 8,
+  'oktober': 9, 'okt': 9,
+  'november': 10, 'nov': 10,
+  'desember': 11, 'des': 11
+};
+
+// ── Parse date string (handles Indonesian months like "31 Mei", "9 Juli 2026") ──
+function parseDate(dateStr) {
+  if (!dateStr) return null;
+  const s = dateStr.trim();
+  if (!s) return null;
+
+  // Try native Date first (handles ISO, "May 31", "July 9 2026", etc.)
+  const native = new Date(s);
+  if (!isNaN(native)) return native;
+
+  // Try Indonesian format: "31 Mei" or "9 Juli 2026" or "31 Mei 2026"
+  const parts = s.split(/\s+/);
+  if (parts.length >= 2) {
+    const day = parseInt(parts[0], 10);
+    const monthKey = parts[1].toLowerCase().replace('.', '');
+    const month = INDO_MONTHS[monthKey];
+    if (!isNaN(day) && month !== undefined) {
+      const year = parts[2] ? parseInt(parts[2], 10) : new Date().getFullYear();
+      if (!isNaN(year) && year > 1000) {
+        const d = new Date(year, month, day);
+        if (!isNaN(d)) return d;
+      }
+    }
+  }
+  return null;
+}
+
 // ── Check if an item is expired ──
 function isExpired(dateStr) {
   if (!dateStr) return false;
-  const exp = new Date(dateStr);
-  if (isNaN(exp)) return false;
+  const exp = parseDate(dateStr);
+  if (!exp) return false;
   exp.setHours(23, 59, 59);
   return exp < new Date();
 }
@@ -104,8 +201,8 @@ function isExpired(dateStr) {
 // ── Days until expiry string ──
 function expiryLabel(dateStr) {
   if (!dateStr) return '';
-  const exp = new Date(dateStr);
-  if (isNaN(exp)) return '';
+  const exp = parseDate(dateStr);
+  if (!exp) return '';
   const diff = Math.ceil((exp - new Date()) / 86400000);
   if (diff <= 0) return '';
   if (diff === 1) return '⏰ Expires tomorrow';
@@ -151,20 +248,52 @@ function priceRange(a, b) {
 
 // ════════════════════════════════════════════════
 //   Render packages
+// ══════════════════════════════════════════════════
+//   Render packages with pagination
 // ════════════════════════════════════════════════
-function renderPackages(items) {
-  const grid = document.getElementById('packagesGrid');
+function initPackages(items) {
   const pkgs = items.filter(i => i.type === 'package' && !isExpired(i.expires));
+  const state = paginationState.packages;
+  state.allItems = pkgs;
+  state.loadedCount = 0;
+  state.hasMore = pkgs.length > PAGINATION_CONFIG.packages.initial;
+  state.isLoading = false;
+  renderPackagesPage(true);
+}
 
-  if (!pkgs.length) {
+function renderPackagesPage(isInitial = false) {
+  const grid = document.getElementById('packagesGrid');
+  const state = paginationState.packages;
+  const config = PAGINATION_CONFIG.packages;
+
+  if (state.isLoading) return;
+
+  if (!state.allItems.length) {
     grid.innerHTML = '<div class="empty-state">No packages available right now. Check back soon! 🐝</div>';
+    updatePaginationControls('packages', 0, 0);
     return;
   }
 
-  grid.innerHTML = pkgs.map((p, idx) => {
+  const limit = isInitial ? config.initial : config.perPage;
+  const itemsToShow = state.allItems.slice(0, state.loadedCount + limit);
+  const newItems = itemsToShow.slice(state.loadedCount);
+
+  if (newItems.length === 0) {
+    state.hasMore = false;
+    updatePaginationControls('packages', state.loadedCount, state.allItems.length);
+    return;
+  }
+
+  state.isLoading = true;
+  updatePaginationControls('packages', state.loadedCount, state.allItems.length, true);
+
+  const fragment = document.createDocumentFragment();
+  newItems.forEach((p, idx) => {
     const imgUrl = toDirectImageUrl(p.image_url);
-    return `
-    <div class="pkg-card" style="animation-delay:${idx * 80}ms">
+    const card = document.createElement('div');
+    card.className = 'pkg-card';
+    card.style.animationDelay = `${(state.loadedCount + idx) * 80}ms`;
+    card.innerHTML = `
       <div class="pkg-img-wrap">
         ${imgUrl
           ? `<img src="${imgUrl}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling?.style.display='flex'" />`
@@ -190,29 +319,71 @@ function renderPackages(items) {
           </a>
         </div>
       </div>
-    </div>
-  `;
-  }).join('');
+    `;
+    fragment.appendChild(card);
+  });
+
+  // For initial load, replace content; for load more, append
+  if (isInitial) {
+    grid.innerHTML = '';
+    grid.appendChild(fragment);
+  } else {
+    grid.appendChild(fragment);
+  }
+
+  state.loadedCount = itemsToShow.length;
+  state.hasMore = state.loadedCount < state.allItems.length;
+  state.isLoading = false;
+
+  updatePaginationControls('packages', state.loadedCount, state.allItems.length, false);
 }
 
 // ════════════════════════════════════════════════
-//   Render offers
+//   Render offers with pagination
 // ════════════════════════════════════════════════
-
-function renderOffers(items) {
-
-  const grid = document.getElementById('offersGrid');
+function initOffers(items) {
   const offers = items.filter(i => i.type === 'offer' && !isExpired(i.expires));
+  const state = paginationState.offers;
+  state.allItems = offers;
+  state.loadedCount = 0;
+  state.hasMore = offers.length > PAGINATION_CONFIG.offers.initial;
+  state.isLoading = false;
+  renderOffersPage(true);
+}
 
-  if (!offers.length) {
+function renderOffersPage(isInitial = false) {
+  const grid = document.getElementById('offersGrid');
+  const state = paginationState.offers;
+  const config = PAGINATION_CONFIG.offers;
+
+  if (state.isLoading) return;
+
+  if (!state.allItems.length) {
     grid.innerHTML = '<div class="empty-state">No active offers right now. Follow our Instagram for flash deals! 📸</div>';
+    updatePaginationControls('offers', 0, 0);
     return;
   }
 
-  grid.innerHTML = offers.map((o, idx) => {
+  const limit = isInitial ? config.initial : config.perPage;
+  const itemsToShow = state.allItems.slice(0, state.loadedCount + limit);
+  const newItems = itemsToShow.slice(state.loadedCount);
+
+  if (newItems.length === 0) {
+    state.hasMore = false;
+    updatePaginationControls('offers', state.loadedCount, state.allItems.length);
+    return;
+  }
+
+  state.isLoading = true;
+  updatePaginationControls('offers', state.loadedCount, state.allItems.length, true);
+
+  const fragment = document.createDocumentFragment();
+  newItems.forEach((o, idx) => {
     const imgUrl = toDirectImageUrl(o.image_url);
-    return `
-    <div class="offer-card" style="animation-delay:${idx * 70}ms">
+    const card = document.createElement('div');
+    card.className = 'offer-card';
+    card.style.animationDelay = `${(state.loadedCount + idx) * 70}ms`;
+    card.innerHTML = `
       ${imgUrl
         ? `<div class="offer-img-wrap"><img src="${imgUrl}" alt="${o.name}" loading="lazy" onerror="this.parentElement.style.display='none'" /></div>`
         : ''}
@@ -229,9 +400,71 @@ function renderOffers(items) {
           </a>
         </div>
       </div>
-    </div>
-  `;
-  }).join('');
+    `;
+    fragment.appendChild(card);
+  });
+
+  if (isInitial) {
+    grid.innerHTML = '';
+    grid.appendChild(fragment);
+  } else {
+    grid.appendChild(fragment);
+  }
+
+  state.loadedCount = itemsToShow.length;
+  state.hasMore = state.loadedCount < state.allItems.length;
+  state.isLoading = false;
+
+  updatePaginationControls('offers', state.loadedCount, state.allItems.length, false);
+}
+
+// ══════════════════════════════════════════════
+//   Load more handlers
+// ════════════════════════════════════════════════
+function loadMorePackages() {
+  renderPackagesPage(false, false);
+}
+
+function loadMoreOffers() {
+  renderOffersPage(false, false);
+}
+
+// ════════════════════════════════════════════════
+//   Update pagination controls (Load More + View All)
+// ════════════════════════════════════════════════
+function updatePaginationControls(section, loaded, total, isLoading) {
+  const wrap = document.getElementById(`${section}LoadMoreWrap`);
+  if (!wrap) return;
+
+  if (!total || loaded >= total) {
+    wrap.innerHTML = '';
+    return;
+  }
+
+  const remaining = total - loaded;
+  const sectionCap = section.charAt(0).toUpperCase() + section.slice(1);
+  const pageLink = section === 'packages' ? 'packages.html' : 'offers.html';
+
+  if (isLoading) {
+    wrap.innerHTML = `
+      <div style="display:flex; gap:1rem; align-items:center; width:100%; justify-content:center;">
+        <span class="spinner" style="width:18px;height:18px;border-width:2px;"></span>
+        <span>Loading...</span>
+      </div>
+    `;
+  } else {
+    wrap.innerHTML = `
+      <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap; justify-content:center; width:100%;">
+        <span class="pagination-info">Showing ${loaded} of ${total}</span>
+        <button class="btn-load-more" onclick="loadMore${sectionCap}()" title="Load ${remaining > 6 ? '6 more' : 'remaining'} items">
+          Load More (${Math.min(remaining, 6)})
+        </button>
+        ${remaining > 6 ? `<a href="${pageLink}" class="btn-view-all" title="Browse all ${remaining} remaining items">
+          View All (${remaining})
+        </a>` : ''}
+      </div>
+    `;
+  }
 }
 
 // ════════════════════════════════════════════════
@@ -250,16 +483,18 @@ async function init() {
 
   // If Sheet ID hasn't been set yet, show placeholder cards
   if (SHEET_ID === 'YOUR_GOOGLE_SHEET_ID_HERE') {
-    renderPackages(DEMO_DATA);
-    renderOffers(DEMO_DATA);
+    initPackages(DEMO_DATA);
+    initOffers(DEMO_DATA);
+    initCatalogIfNeeded(DEMO_DATA);
     return;
   }
 
   try {
     const rows = await fetchSheet();
     const items = rowsToObjects(rows);
-    renderPackages(items);
-    renderOffers(items);
+    initPackages(items);
+    initOffers(items);
+    initCatalogIfNeeded(items);
   } catch (err) {
     console.error(err);
     showError('packagesGrid', 'Could not load packages from sheet.');
@@ -301,7 +536,346 @@ const observer = new IntersectionObserver((entries) => {
 }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-// Run once the DOM is ready
+// ════════════════════════════════════════════════
+//   Catalog Page Functions (packages.html / offers.html)
+// ════════════════════════════════════════════════
+
+function initCatalogPackages(items) {
+  const pkgs = items.filter(i => i.type === 'package' && !isExpired(i.expires));
+  catalogState.packages.allItems = pkgs;
+  catalogState.packages.filtered = [...pkgs];
+  catalogState.packages.currentPage = 1;
+  catalogState.packages.totalPages = Math.ceil(pkgs.length / catalogState.packages.itemsPerPage);
+  renderCatalogPackagesPage();
+}
+
+function initCatalogOffers(items) {
+  const offers = items.filter(i => i.type === 'offer' && !isExpired(i.expires));
+  catalogState.offers.allItems = offers;
+  catalogState.offers.filtered = [...offers];
+  catalogState.offers.currentPage = 1;
+  catalogState.offers.totalPages = Math.ceil(offers.length / catalogState.offers.itemsPerPage);
+  renderCatalogOffersPage();
+}
+
+function filterAndSortPackages() {
+  const sort = document.getElementById('sortPackages')?.value || 'newest';
+  const destination = document.getElementById('destinationFilter')?.value?.toLowerCase() || '';
+  const maxPrice = document.getElementById('priceFilter')?.value || '';
+
+  let filtered = [...catalogState.packages.allItems];
+
+  // Filter by destination
+  if (destination) {
+    filtered = filtered.filter(p => p.destination?.toLowerCase().includes(destination));
+  }
+
+  // Filter by max price (extract number from price string like "Rp 5,5 Juta")
+  if (maxPrice) {
+    const maxVal = parseInt(maxPrice);
+    filtered = filtered.filter(p => {
+      const priceStr = p.price || '';
+      const nums = priceStr.match(/\d+/g);
+      if (!nums) return true;
+      const price = parseInt(nums[0]);
+      return price <= maxVal;
+    });
+  }
+
+  // Sort
+  filtered.sort((a, b) => {
+    if (sort === 'price-low') {
+      const aNum = parseInt((a.price || '').match(/\d+/)?.[0] || 0);
+      const bNum = parseInt((b.price || '').match(/\d+/)?.[0] || 0);
+      return aNum - bNum;
+    } else if (sort === 'price-high') {
+      const aNum = parseInt((a.price || '').match(/\d+/)?.[0] || 0);
+      const bNum = parseInt((b.price || '').match(/\d+/)?.[0] || 0);
+      return bNum - aNum;
+    } else if (sort === 'name') {
+      return a.name.localeCompare(b.name);
+    }
+    return 0; // newest (original order)
+  });
+
+  catalogState.packages.filtered = filtered;
+  catalogState.packages.currentPage = 1;
+  catalogState.packages.totalPages = Math.ceil(filtered.length / catalogState.packages.itemsPerPage);
+  renderCatalogPackagesPage();
+}
+
+function filterAndSortOffers() {
+  const sort = document.getElementById('sortOffers')?.value || 'newest';
+  const category = document.getElementById('categoryFilter')?.value?.toLowerCase() || '';
+  const expiry = document.getElementById('expiryFilter')?.value || '';
+
+  let filtered = [...catalogState.offers.allItems];
+
+  // Filter by category (from badge field)
+  if (category) {
+    filtered = filtered.filter(o => o.badge?.toLowerCase().includes(category));
+  }
+
+  // Filter by expiry days
+  if (expiry) {
+    const days = parseInt(expiry);
+    filtered = filtered.filter(o => {
+      if (!o.expires) return true;
+      const diff = Math.ceil((new Date(o.expires) - new Date()) / 86400000);
+      return diff > 0 && diff <= days;
+    });
+  }
+
+  // Sort
+  filtered.sort((a, b) => {
+    if (sort === 'expiring-soon') {
+      const aDiff = Math.ceil((new Date(a.expires) - new Date()) / 86400000);
+      const bDiff = Math.ceil((new Date(b.expires) - new Date()) / 86400000);
+      return aDiff - bDiff;
+    } else if (sort === 'name') {
+      return a.name.localeCompare(b.name);
+    }
+    return 0; // newest
+  });
+
+  catalogState.offers.filtered = filtered;
+  catalogState.offers.currentPage = 1;
+  catalogState.offers.totalPages = Math.ceil(filtered.length / catalogState.offers.itemsPerPage);
+  renderCatalogOffersPage();
+}
+
+function renderCatalogPackagesPage() {
+  const grid = document.getElementById('packagesGridCatalog');
+  if (!grid) return; // Not on packages catalog page
+
+  const state = catalogState.packages;
+  const start = (state.currentPage - 1) * state.itemsPerPage;
+  const end = start + state.itemsPerPage;
+  const pageItems = state.filtered.slice(start, end);
+
+  if (!pageItems.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No packages found matching your filters.</div>';
+    updateCatalogPaginationPackages();
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  pageItems.forEach((p, idx) => {
+    const imgUrl = toDirectImageUrl(p.image_url);
+    const card = document.createElement('div');
+    card.className = 'pkg-card';
+    card.style.animationDelay = `${idx * 50}ms`;
+    card.innerHTML = `
+      <div class="pkg-img-wrap">
+        ${imgUrl
+          ? `<img src="${imgUrl}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling?.style.display='flex'" />`
+          : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:2.5rem;">🌍</div>`
+        }
+        ${p.badge ? `<span class="pkg-img-badge">${p.badge}</span>` : ''}
+        ${p.expires && !isExpired(p.expires) && Math.ceil((new Date(p.expires)-new Date())/86400000) <= 7
+          ? `<span class="pkg-expiry-badge">⏰ ${Math.ceil((new Date(p.expires)-new Date())/86400000)}d left</span>`
+          : ''}
+      </div>
+      <div class="pkg-body">
+        ${p.destination ? `<div class="pkg-dest">${p.destination}</div>` : ''}
+        <div class="pkg-name">${p.name}</div>
+        ${p.description ? `<p class="pkg-desc">${p.description}</p>` : ''}
+        <div class="pkg-footer">
+          <div>
+            <div class="pkg-price-from">${p.price2 ? 'Price range' : 'Start from'}</div>
+            <div class="pkg-price-val">${priceRange(p.price, p.price2)}</div>
+            <div class="pkg-price-per">/ person</div>
+          </div>
+          <a class="pkg-btn" href="${waLink(p)}" target="_blank" rel="noopener">
+            ${WA_ICON} Book Now
+          </a>
+        </div>
+      </div>
+    `;
+    fragment.appendChild(card);
+  });
+
+  grid.innerHTML = '';
+  grid.appendChild(fragment);
+  updateCatalogPaginationPackages();
+}
+
+function renderCatalogOffersPage() {
+  const grid = document.getElementById('offersGridCatalog');
+  if (!grid) return; // Not on offers catalog page
+
+  const state = catalogState.offers;
+  const start = (state.currentPage - 1) * state.itemsPerPage;
+  const end = start + state.itemsPerPage;
+  const pageItems = state.filtered.slice(start, end);
+
+  if (!pageItems.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No offers found matching your filters.</div>';
+    updateCatalogPaginationOffers();
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  pageItems.forEach((o, idx) => {
+    const imgUrl = toDirectImageUrl(o.image_url);
+    const card = document.createElement('div');
+    card.className = 'offer-card';
+    card.style.animationDelay = `${idx * 50}ms`;
+    card.innerHTML = `
+      ${imgUrl
+        ? `<div class="offer-img-wrap"><img src="${imgUrl}" alt="${o.name}" loading="lazy" onerror="this.parentElement.style.display='none'" /></div>`
+        : ''}
+      <div class="offer-body">
+        <div class="offer-header">
+          <div class="offer-name">${o.name}</div>
+          ${o.badge ? `<span class="offer-pill">${o.badge}</span>` : ''}
+        </div>
+        ${o.description ? `<p class="offer-desc">${o.description}</p>` : ''}
+        <div class="offer-footer">
+          <span class="offer-expiry">${expiryLabel(o.expires)}</span>
+          <a class="offer-btn" href="${waLink(o)}" target="_blank" rel="noopener">
+            ${WA_ICON} Claim
+          </a>
+        </div>
+      </div>
+    `;
+    fragment.appendChild(card);
+  });
+
+  grid.innerHTML = '';
+  grid.appendChild(fragment);
+  updateCatalogPaginationOffers();
+}
+
+function updateCatalogPaginationPackages() {
+  const state = catalogState.packages;
+  const total = state.filtered.length;
+  const start = (state.currentPage - 1) * state.itemsPerPage + 1;
+  const end = Math.min(state.currentPage * state.itemsPerPage, total);
+
+  // Update info
+  const infoEl = document.getElementById('packageCountInfo');
+  if (infoEl) infoEl.textContent = `Showing ${start}–${end} of ${total} packages`;
+
+  // Update page indicators
+  document.getElementById('pageIndicatorTop').textContent = state.currentPage;
+  document.getElementById('pageIndicatorBottom').textContent = state.currentPage;
+  document.getElementById('totalPagesTop').textContent = state.totalPages;
+  document.getElementById('totalPagesBottom').textContent = state.totalPages;
+
+  // Update button states
+  const nextBtnTop = document.getElementById('nextBtnTop');
+  const prevBtnTop = document.getElementById('prevBtnTop');
+  const nextBtnBottom = document.getElementById('nextBtnBottom');
+  const prevBtnBottom = document.getElementById('prevBtnBottom');
+  const showMoreBtn = document.getElementById('showMorePackagesBtn');
+
+  const canPrev = state.currentPage > 1;
+  const canNext = state.currentPage < state.totalPages;
+
+  [prevBtnTop, prevBtnBottom].forEach(btn => { if (btn) btn.disabled = !canPrev; });
+  [nextBtnTop, nextBtnBottom].forEach(btn => { if (btn) btn.disabled = !canNext; });
+
+  if (showMoreBtn) {
+    showMoreBtn.disabled = !canNext || total === 0;
+    showMoreBtn.textContent = total === 0 ? 'No Packages Available' : canNext ? 'Show More Packages' : 'All Packages Loaded';
+  }
+}
+
+function updateCatalogPaginationOffers() {
+  const state = catalogState.offers;
+  const total = state.filtered.length;
+  const start = (state.currentPage - 1) * state.itemsPerPage + 1;
+  const end = Math.min(state.currentPage * state.itemsPerPage, total);
+
+  const infoEl = document.getElementById('offerCountInfo');
+  if (infoEl) infoEl.textContent = `Showing ${start}–${end} of ${total} offers`;
+
+  document.getElementById('pageIndicatorTopOffers').textContent = state.currentPage;
+  document.getElementById('pageIndicatorBottomOffers').textContent = state.currentPage;
+  document.getElementById('totalPagesTopOffers').textContent = state.totalPages;
+  document.getElementById('totalPagesBottomOffers').textContent = state.totalPages;
+
+  const nextBtnTop = document.getElementById('nextBtnTopOffers');
+  const prevBtnTop = document.getElementById('prevBtnTopOffers');
+  const nextBtnBottom = document.getElementById('nextBtnBottomOffers');
+  const prevBtnBottom = document.getElementById('prevBtnBottomOffers');
+  const showMoreBtn = document.getElementById('showMoreOffersBtn');
+
+  const canPrev = state.currentPage > 1;
+  const canNext = state.currentPage < state.totalPages;
+
+  [prevBtnTop, prevBtnBottom].forEach(btn => { if (btn) btn.disabled = !canPrev; });
+  [nextBtnTop, nextBtnBottom].forEach(btn => { if (btn) btn.disabled = !canNext; });
+
+  if (showMoreBtn) {
+    showMoreBtn.disabled = !canNext || total === 0;
+    showMoreBtn.textContent = total === 0 ? 'No Offers Available' : canNext ? 'Show More Offers' : 'All Offers Loaded';
+  }
+}
+
+function showMorePackages() {
+  const state = catalogState.packages;
+  if (state.currentPage < state.totalPages) {
+    state.currentPage++;
+    renderCatalogPackagesPage();
+    window.scrollTo({ top: document.getElementById('packagesGridCatalog')?.offsetTop - 100 || 0, behavior: 'smooth' });
+  }
+}
+
+function showMoreOffers() {
+  const state = catalogState.offers;
+  if (state.currentPage < state.totalPages) {
+    state.currentPage++;
+    renderCatalogOffersPage();
+    window.scrollTo({ top: document.getElementById('offersGridCatalog')?.offsetTop - 100 || 0, behavior: 'smooth' });
+  }
+}
+
+function nextPagePackages() {
+  if (catalogState.packages.currentPage < catalogState.packages.totalPages) {
+    catalogState.packages.currentPage++;
+    renderCatalogPackagesPage();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function previousPagePackages() {
+  if (catalogState.packages.currentPage > 1) {
+    catalogState.packages.currentPage--;
+    renderCatalogPackagesPage();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function nextPageOffers() {
+  if (catalogState.offers.currentPage < catalogState.offers.totalPages) {
+    catalogState.offers.currentPage++;
+    renderCatalogOffersPage();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function previousPageOffers() {
+  if (catalogState.offers.currentPage > 1) {
+    catalogState.offers.currentPage--;
+    renderCatalogOffersPage();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+// ════════════════════════════════════════════════
+//   Detect page type and init accordingly
+// ════════════════════════════════════════════════
+function initCatalogIfNeeded(items) {
+  const isPackagesCatalog = document.getElementById('packagesGridCatalog');
+  const isOffersCatalog = document.getElementById('offersGridCatalog');
+
+  if (isPackagesCatalog) initCatalogPackages(items);
+  if (isOffersCatalog) initCatalogOffers(items);
+}
+
+
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', init);
 } else {
