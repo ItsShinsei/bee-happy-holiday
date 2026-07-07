@@ -1,0 +1,7 @@
+    /* ── SECTIONS ── */
+    .section-wrap { position:relative; z-index:1; padding:clamp(3rem,7vw,5rem) clamp(1.5rem,6vw,4rem); max-width:1200px; margin:0 auto; }
+    .section-eyebrow { font-size:0.73rem; font-weight:600; letter-spacing:0.22em; text-transform:uppercase; color:var(--gold); margin-bottom:0.5rem; }
+    .section-title { font-family:'Playfair Display',serif; font-size:clamp(1.7rem,4vw,2.6rem); font-weight:700; color:var(--purple-deep); line-height:1.2; margin-bottom:0.5rem; }
+    .section-sub { font-size:0.92rem; color:var(--cream-dim); max-width:500px; line-height:1.7; margin-bottom:2.2rem; }
+    .section-actions { display:flex; justify-content:center; margin-top:1.5rem; }
+    .section-divider { width:100%; height:1px; background:linear-gradient(90deg,transparent,rgba(58,15,80,0.12),transparent); max-width:1200px; margin:0 auto; position:relative; z-index:1; }

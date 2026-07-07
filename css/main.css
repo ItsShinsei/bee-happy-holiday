@@ -1,0 +1,52 @@
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@400;500;600;700&display=swap");
+
+@import "./base/responsive.css";
+@import "./base/section.css";
+@import "./base/reveal.css";
+@import "./base/loading.css";
+
+@import "./components/navbar.css";
+@import "./components/hero.css";
+@import "./components/footer.css";
+@import "./components/catalog.css";
+@import "./components/how-it-work.css";
+@import "./components/contact.css";
+
+@import "./pages/package.css";
+@import "./pages/offer.css";
+
+:root {
+  --purple-deep:  #3A0F50;
+  --purple-mid:   #4E1A6B;
+  --purple-card:  #FAF7FC;
+  --purple-tint:  #F4EEF7;
+  --gold:         #9A761D;
+  --gold-light:   #B6942E;
+  --gold-dim:     #7A5E1E;
+  --cream:        #2A1838;
+  --cream-dim:    #6B5A78;
+  --radius:       12px;
+  --radius-lg:    20px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #FFFFFF;
+  color: var(--cream);
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52' viewBox='0 0 60 52'%3E%3Cpolygon fill='none' stroke='%233A0F50' stroke-width='0.4' stroke-opacity='0.05' points='30,2 58,17 58,47 30,62 2,47 2,17'/%3E%3C/svg%3E");
+  background-size: 60px 52px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+    

@@ -1,0 +1,18 @@
+/* ── LOADING / EMPTY STATES ── */
+    .loading-state, .empty-state, .error-state {
+      grid-column: 1/-1;
+      text-align:center;
+      padding:3rem;
+      color:var(--cream-dim);
+      font-size:0.9rem;
+    }
+
+    .spinner {
+      width:36px; height:36px;
+      border:3px solid rgba(154,118,29,0.18);
+      border-top-color:var(--gold);
+      border-radius:50%;
+      animation:spin 0.8s linear infinite;
+      margin:0 auto 1rem;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }

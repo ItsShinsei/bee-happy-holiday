@@ -266,6 +266,7 @@ function renderPackagesPage(isInitial = false) {
   const state = paginationState.packages;
   const config = PAGINATION_CONFIG.packages;
 
+  if (!grid) return;
   if (state.isLoading) return;
 
   if (!state.allItems.length) {
@@ -356,6 +357,7 @@ function renderOffersPage(isInitial = false) {
   const state = paginationState.offers;
   const config = PAGINATION_CONFIG.offers;
 
+  if (!grid) return;
   if (state.isLoading) return;
 
   if (!state.allItems.length) {
