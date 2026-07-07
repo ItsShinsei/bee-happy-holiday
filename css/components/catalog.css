@@ -103,15 +103,33 @@
 
     .back-to-home,
     .back-to-home:visited {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
       margin-top: 1rem;
-      color: var(--gold);
-      text-decoration: none;
-      font-weight: 600;
+      padding: 0.7rem 1.25rem;
+      background: var(--purple-card);
+      border: 1.5px solid var(--purple-mid);
+      color: var(--purple-mid);
+      border-radius: 10px;
       font-size: 0.9rem;
-      transition: color 0.2s;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
     }
-    .back-to-home:hover { color: var(--gold-light); text-decoration: underline; }
+    .back-to-home:hover {
+      background: rgba(58,15,80,0.04);
+      border-color: var(--purple-deep);
+      color: var(--purple-deep);
+      transform: translateY(-2px);
+      text-decoration: none;
+    }
+    .back-to-home svg {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+    }
 
     .loading-state .spinner { margin: 0 auto 1rem; }
 
