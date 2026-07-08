@@ -66,6 +66,55 @@ const catalogState = {
 };
 
 // ════════════════════════════════════════════════
+//   Mobile navigation
+// ════════════════════════════════════════════════
+let mobileNav = null;
+let hamburger = null;
+
+function toggleMobileNav() {
+  if (!mobileNav || !hamburger) return;
+
+  const isOpen = mobileNav.classList.toggle('open');
+  hamburger.classList.toggle('open', isOpen);
+  hamburger.setAttribute('aria-expanded', String(isOpen));
+  document.body.style.overflow = isOpen ? 'hidden' : '';
+  document.documentElement.style.overflow = isOpen ? 'hidden' : '';
+}
+
+function closeMobileNav() {
+  if (!mobileNav || !hamburger) return;
+
+  mobileNav.classList.remove('open');
+  hamburger.classList.remove('open');
+  hamburger.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
+}
+
+function initMobileNav() {
+  mobileNav = document.getElementById('mobileNav');
+  hamburger = document.getElementById('hamburger');
+
+  if (!mobileNav || !hamburger) return;
+
+  hamburger.addEventListener('click', (event) => {
+    event.preventDefault();
+    toggleMobileNav();
+  });
+
+  mobileNav.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', closeMobileNav);
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768) closeMobileNav();
+  });
+}
+
+window.closeMobileNav = closeMobileNav;
+window.toggleMobileNav = toggleMobileNav;
+
+// ════════════════════════════════════════════════
 //   Apply social links
 // ════════════════════════════════════════════════
 function applySocials() {
@@ -481,6 +530,7 @@ function showError(gridId, msg) {
 //   Main init
 // ════════════════════════════════════════════════
 async function init() {
+  initMobileNav();
   applySocials();
 
   // If Sheet ID hasn't been set yet, show placeholder cards
@@ -516,23 +566,8 @@ const DEMO_DATA = [
 ];
 
 // ════════════════════════════════════════════════
-//   Mobile nav & scroll reveal
+//   Scroll reveal
 // ════════════════════════════════════════════════
-const hamburger = document.getElementById('hamburger');
-const mobileNav = document.getElementById('mobileNav');
-
-if (hamburger && mobileNav) {
-  hamburger.addEventListener('click', () => {
-    mobileNav.classList.toggle('open');
-  });
-}
-
-function closeMobileNav() {
-  if (mobileNav) {
-    mobileNav.classList.remove('open');
-  }
-}
-
 const observer = new IntersectionObserver((entries) => {
   entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
 }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });

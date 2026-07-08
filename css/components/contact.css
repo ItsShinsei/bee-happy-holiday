@@ -22,3 +22,44 @@
     .social-name { font-weight:600; font-size:0.88rem; color:var(--purple-deep); }
     .social-handle { font-size:0.74rem; color:var(--cream-dim); }
     .social-arrow { margin-left:auto; color:var(--purple-mid); font-size:0.8rem; }
+
+    /* ── CONTACT RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        min-width: 0;
+      }
+
+      .contact-info,
+      .social-panel {
+        min-width: 0;
+      }
+
+      .contact-row {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 0.35rem 0.6rem;
+        overflow-wrap: anywhere;
+      }
+
+      .contact-row span:last-child {
+        min-width: 0;
+        flex: 1 1 100%;
+      }
+
+      .social-panel {
+        padding: 1.4rem;
+      }
+
+      .social-link {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+        padding: 12px;
+      }
+
+      .social-arrow {
+        margin-left: 0;
+      }
+    }

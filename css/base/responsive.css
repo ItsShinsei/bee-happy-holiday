@@ -3,6 +3,5 @@
     @media(max-width:768px) {
       .nav-links, .nav-cta { display:none; }
       .hamburger { display:flex; }
-      .contact-grid { grid-template-columns:1fr; gap:2rem; }
       .hero-badges { gap:1.2rem; }
     }
