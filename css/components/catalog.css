@@ -3,11 +3,21 @@
       text-align: center;
       margin-bottom: 2rem;
     }
-    .catalog-header .section-eyebrow { margin-bottom: 0.5rem; }
-    .catalog-header .section-title { margin-bottom: 0.5rem; }
-    .catalog-header .section-sub { margin-bottom: 0; max-width: 600px; margin-left: auto; margin-right: auto; }
+    .catalog-header .section-eyebrow { 
+      margin-bottom: 0.5rem; 
+    }
+    .catalog-header .section-title { 
+      margin-bottom: 0.5rem; 
+    }
+    .catalog-header .section-sub { 
+      margin-bottom: 0; max-width: 600px; 
+      margin-left: auto; margin-right: auto; 
+    }
 
-    .catalog-wrap { max-width: 1200px; margin: 0 auto; }
+    .catalog-wrap {
+    max-width: 1200px; margin: 0 auto; 
+    }
+
 
     .catalog-controls {
       display: flex;
@@ -48,8 +58,14 @@
       cursor: pointer;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .control-group select:hover { border-color: rgba(58,15,80,0.3); }
-    .control-group select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(154,118,29,0.15); }
+    .control-group select:hover { 
+      border-color: rgba(58,15,80,0.3); 
+    }
+    .control-group select:focus { 
+      outline: none; border-color: 
+      var(--gold); 
+      box-shadow: 0 0 0 3px rgba(154,118,29,0.15); 
+    }
 
     .pagination-top,
     .pagination-bottom {
@@ -63,9 +79,12 @@
       border-top: 1px solid rgba(58,15,80,0.08);
       border-bottom: 1px solid rgba(58,15,80,0.08);
     }
-    .pagination-top { border-top: none; margin-top: 0; }
+    .pagination-top { 
+      border-top: none; margin-top: 0; }
 
-    .pagination-info-text { font-size: 0.9rem; color: var(--cream-dim); }
+    .pagination-info-text { 
+      font-size: 0.9rem; 
+      color: var(--cream-dim); }
 
     .pagination-controls {
       display: flex;
@@ -99,7 +118,10 @@
       color: var(--cream-dim);
       font-weight: 500;
     }
-    .page-indicator span { color: var(--purple-deep); font-weight: 700; }
+    .page-indicator span { 
+      color: var(--purple-deep); 
+      font-weight: 700; 
+    }
 
     .back-to-home,
     .back-to-home:visited {
@@ -131,7 +153,9 @@
       stroke: currentColor;
     }
 
-    .loading-state .spinner { margin: 0 auto 1rem; }
+    .loading-state .spinner { 
+      margin: 0 auto 1rem; 
+    }
 
     .empty-state,
     .error-state {

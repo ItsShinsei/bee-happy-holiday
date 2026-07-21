@@ -319,7 +319,7 @@ function renderPackagesPage(isInitial = false) {
   if (state.isLoading) return;
 
   if (!state.allItems.length) {
-    grid.innerHTML = '<div class="empty-state">No packages available right now. Check back soon! 🐝</div>';
+    grid.innerHTML = '<div class="empty-state">No packages available right now. Check back soon!</div>';
     updatePaginationControls('packages', 0, 0);
     return;
   }
@@ -523,7 +523,7 @@ function updatePaginationControls(section, loaded, total, isLoading) {
 // ════════════════════════════════════════════════
 function showError(gridId, msg) {
   document.getElementById(gridId).innerHTML =
-    `<div class="error-state">⚠️ ${msg}<br/><small>Please try refreshing the page.</small></div>`;
+    `<div class="error-state">⚠ ${msg}<br/><small>Please try refreshing the page.</small></div>`;
 }
 
 // ════════════════════════════════════════════════
